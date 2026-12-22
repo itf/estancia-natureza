@@ -33,6 +33,7 @@ title = "Estância Natureza"
 		[params.navigation.links]
 			about     = "Sobre"
 			portfolio = "Fotos e mais"
+			aves      = "Guia de aves"
 			contact   = "Contato"
 			informacoes = "Informações"
 

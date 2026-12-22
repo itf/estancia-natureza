@@ -8,3 +8,6 @@ public/
 *#*
 .*~
 *.pp3
+# gerados por guia-aves/montar.py
+/static/aves/aves.json
+/static/aves/fotos/

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia de aves | Estância Natureza</title>
+<meta name="description" content="Guia das aves da Estância Natureza e de Lins: busque pelo nome, cor, tamanho e lugar, compare aves parecidas e marque as que você já viu.">
+<meta property="og:title" content="Guia de aves | Estância Natureza">
+<meta property="og:description" content="Guia das aves da Estância Natureza e de Lins: busque pelo nome, cor, tamanho e lugar, compare aves parecidas e marque as que você já viu.">
+<link rel="shortcut icon" href="../favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#281f1b">
+<link href="https://fonts.googleapis.com/css?family=Open+Sans:400,600,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="guia.css">
+</head>
+<body>
+<header class="topo"><a href="../">Estância Natureza</a></header>
+<main id="guia" data-base="./">
+  <h1>Guia de aves</h1>
+  <p class="intro">Aves da Estância Natureza e de Lins. Busque pelo nome ou pelo que você viu, compare as parecidas e marque as que já encontrou.</p>
+  <details class="pdfs">
+    <summary>Baixar o guia em PDF</summary>
+    <ul>
+      <li><a href="pdf/estancia-natureza_livreto_134-aves.pdf">Aves da Estância Natureza</a> <span>134 aves, 10 MB</span></li>
+      <li><a href="pdf/estancia-natureza_livreto_212-aves.pdf">Aves da Estância Natureza e Lins</a> <span>212 aves, 13 MB</span></li>
+      <li><a href="pdf/estancia-natureza_livreto_134-aves_com-ingles.pdf">Estância Natureza, with English names</a> <span>134 aves, 10 MB</span></li>
+      <li><a href="pdf/estancia-natureza_livreto_212-aves_com-ingles.pdf">Estância Natureza e Lins, with English names</a> <span>212 aves, 12 MB</span></li>
+    </ul>
+  </details>
+  <form class="busca" role="search" onsubmit="return false">
+    <div class="linha">
+      <input id="q" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Nome da ave" aria-label="Buscar pelo nome da ave">
+      <button type="button" id="abrir" aria-expanded="false" aria-controls="filtros">Filtros</button>
+    </div>
+    <div id="filtros" hidden></div>
+  </form>
+  <p id="resumo" aria-live="polite"></p>
+  <p id="offline"></p>
+  <div id="lista"><p>Carregando as aves…</p></div>
+  <noscript><p>A busca precisa de JavaScript. Os guias em PDF acima funcionam sem ele.</p></noscript>
+</main>
+<footer>
+  <p>As ilustrações foram feitas por IA e podem ter erros. Para confirmar uma ave, consulte o eBird ou o WikiAves.</p>
+  <p>Ilustrações: <a href="https://github.com/alchaincyf/huashu-bird-sticker">huashu-bird-sticker</a>, por Huashu, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, modificadas. Listas de espécies: eBird (Estância Natureza) e WikiAves (Lins).</p>
+</footer>
+<dialog id="ficha" aria-labelledby="ficha-nome"></dialog>
+<script src="guia.js" defer></script>
+</body>
+</html>
