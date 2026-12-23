@@ -52,6 +52,8 @@ dialog::backdrop{background:#0009}
 #ficha dt{color:var(--suave)}
 #ficha dd{margin:0}
 #ficha .vi{border:1px solid var(--linha);border-radius:8px}
+.links{display:flex;flex-wrap:wrap;gap:0 20px;margin:8px 0}
+.links a{padding:8px 0}
 .fechar{float:right;min-width:44px;min-height:44px;border:1px solid var(--linha);border-radius:8px;background:#fff;cursor:pointer}
 .fotos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 figure{margin:0}

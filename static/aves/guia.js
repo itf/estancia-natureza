@@ -102,7 +102,10 @@
      ['Onde', a.o.map(function (o) { return ONDE[o]; }).join('; ')], ['Detalhes', a.d.map(function (o) { return DET[o]; }).join(', ')], ['Tipo', grupos[a.g]],
      ['Lista', a.e ? 'Estância Natureza' : 'Lins']].forEach(function (l) { if (!l[1]) return; var dd = el('dd'); dd.append(l[2] ? el(l[2], '', l[1]) : l[1]); dl.append(el('dt', '', l[0]), dd); });
     var m = el('div', 'mini'); a.s.forEach(function (s) { var b = el('button'); b.type = 'button'; b.dataset.ficha = s; b.append(foto(por[s]), nome(por[s])); m.append(b); });
-    var e = el('a', '', 'Ver fotos e sons no eBird'); e.href = 'https://ebird.org/species/' + a.eb; e.target = '_blank'; e.rel = 'noopener'; var pe = el('p'); pe.append(e);
+    // WikiAves addresses are the Portuguese name without accents, the same as our id
+    var pe = el('div', 'links'); [['WikiAves', 'https://www.wikiaves.com.br/wiki/' + a.id], ['eBird', 'https://ebird.org/species/' + a.eb]].forEach(function (s) {
+      var l = el('a', '', 'Ver fotos e sons no ' + s[0]); l.href = s[1]; l.target = '_blank'; l.rel = 'noopener'; pe.append(l);
+    });
     var img = foto(a, 'foto'); img.loading = 'eager';
     d.append(x, img, h); if (a.txt) d.append(el('p', '', a.txt)); d.append(dl, caixa(a));
     if (a.f) {

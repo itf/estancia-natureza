@@ -24,6 +24,7 @@ Edite `guia-aves/aves.csv`. Separe vários valores com `;`.
 ## Adicionar uma ave
 
 Crie uma linha em `aves.csv` e coloque a ilustração em `static/aves/img/<id>.webp`.
+O `id` é o nome da ave no WikiAves, sem acentos e com hífens (`bem-te-vi`). O link para o WikiAves é feito a partir dele.
 
 ## Publicar
 
