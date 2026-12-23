@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa | Estância Natureza</title>
+<meta name="description" content="Mapa das ruas e trilhas da Estância Natureza, em Lins. Funciona sem internet e mostra onde você está.">
+<meta property="og:title" content="Mapa | Estância Natureza">
+<meta property="og:description" content="Mapa das ruas e trilhas da Estância Natureza, em Lins. Funciona sem internet e mostra onde você está.">
+<link rel="shortcut icon" href="../favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#281f1b">
+<link rel="stylesheet" href="mapa.css">
+</head>
+<body>
+<header class="topo"><a href="../">Estância Natureza</a><h1>Mapa</h1></header>
+<main id="mapa">
+  <canvas id="tela" tabindex="0" role="img" aria-label="Mapa ilustrado da Estância Natureza, com ruas, trilhas, plantações, lagos e construções. Use as setas para mover e as teclas mais e menos para o zoom."></canvas>
+  <div class="zoom">
+    <button type="button" id="mais" aria-label="Aproximar">+</button>
+    <button type="button" id="menos" aria-label="Afastar">−</button>
+  </div>
+  <div class="baixo">
+    <p id="aviso" role="status" hidden></p>
+    <button type="button" id="local" aria-pressed="false">Minha localização</button>
+  </div>
+  <noscript><p>O mapa precisa de JavaScript.</p></noscript>
+</main>
+<footer>
+  <p id="offline" role="status"></p>
+  <p>Sua posição fica só neste aparelho. Dados do mapa: <a href="https://www.openstreetmap.org/copyright">©&nbsp;colaboradores do OpenStreetMap</a></p>
+</footer>
+<script src="mapa.js" defer></script>
+</body>
+</html>

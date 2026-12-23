@@ -574,3 +574,10 @@ body {
 .my-fa-facebook:before {
   content: "\f09a";
 }
+/* keep the menu on one line on small tablets */
+@media(min-width:768px) and (max-width:830px) {
+  .navbar-default .nav > li>a {
+    padding-left: 11px;
+    padding-right: 11px;
+  }
+}
