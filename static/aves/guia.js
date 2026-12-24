@@ -37,8 +37,8 @@
   }
 
   function nota(a, q) {                     // lower is better; -1 = no match
-    var melhor = -1;
-    a.k.forEach(function (k, i) { var p = k.indexOf(q); if (p < 0) return; var n = (k === q ? 0 : p === 0 ? 1 : 2) + (i > 1 ? 3 : 0); if (melhor < 0 || n < melhor) melhor = n; });
+    var melhor = -1, fim = /.m$/.test(q) ? q.slice(0, -1) + 'n' : '';   // "bem" is the start of "bentevi" (see norm)
+    a.k.forEach(function (k, i) { var p = k.indexOf(q); if (p < 0 && fim) p = k.indexOf(fim); if (p < 0) return; var n = (k === q ? 0 : p === 0 ? 1 : 2) + (i > 1 ? 3 : 0); if (melhor < 0 || n < melhor) melhor = n; });
     return melhor;
   }
   function passa(a) {
