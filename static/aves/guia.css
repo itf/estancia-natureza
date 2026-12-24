@@ -41,8 +41,11 @@ legend{padding:0;font-weight:600;font-size:.9rem;margin-bottom:5px}
 .abre img{width:100%;height:125px;object-fit:contain;object-position:bottom;margin-bottom:8px}
 .par{display:flex;align-items:flex-end;width:100%;gap:4px;margin-bottom:8px}
 .par>img{flex:1.7;width:0;min-width:0;margin:0}
-.quadro{flex:1;min-width:0}
+.outras{flex:1;min-width:0}
+.quadro{display:block}
 .quadro img{display:block;height:72px;margin:0 0 2px}
+.varias .quadro img{height:46px}
+.varias .quadro+.quadro{margin-top:4px}
 .quadro small{display:block;color:var(--suave);font-size:.78rem;line-height:1.2}
 .abre b{line-height:1.25;overflow-wrap:break-word;max-width:100%}
 .abre i{font-size:.8rem;color:var(--suave)}

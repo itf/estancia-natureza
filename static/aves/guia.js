@@ -32,7 +32,7 @@
   }
   function cartao(a) {
     var d = el('div', 'ave' + (vistas[a.id] ? ' vista' : '')), b = el('button', 'abre'); b.type = 'button'; b.dataset.ficha = a.id; d.dataset.ave = a.id;
-    if (a.va) { var p = el('span', 'par'); p.append(foto(a)); a.va.forEach(function (v) { p.append(quadro(outra(v), maiuscula(v.t))); }); b.append(p); } else b.append(foto(a));
+    if (a.va) { var p = el('span', 'par'), o = el('span', a.va.length > 1 ? 'outras varias' : 'outras'); a.va.forEach(function (v) { o.append(quadro(outra(v), maiuscula(v.t))); }); p.append(foto(a), o); b.append(p); } else b.append(foto(a));
     b.append(el('b', '', nome(a)), el('i', '', a.sci)); d.append(b, caixa(a)); return d;
   }
 
