@@ -22,13 +22,18 @@
   function nome(a) { return a.pop ? a.n + ' (' + a.pop + ')' : a.n; }
   function imagem(a) { return base + 'img/' + a.id + '.webp?v=' + versao; }
   function foto(a, cls) { var i = el('img', cls); i.src = imagem(a); i.alt = ''; i.width = a.w; i.height = a.h; i.loading = 'lazy'; return i; }
+  // pictures of the young or the female, when they look different from the main drawing
+  function outra(v) { var i = el('img'); i.src = base + 'img/' + v.i; i.alt = ''; i.width = v.w; i.height = v.h; i.loading = 'lazy'; return i; }
+  function maiuscula(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+  function quadro(img, txt) { var s = el('span', 'quadro'); s.append(img, el('small', '', txt)); return s; }
   function caixa(a) {
     var l = el('label', 'vi'), c = el('input'); c.type = 'checkbox'; c.checked = !!vistas[a.id]; c.dataset.id = a.id; c.setAttribute('aria-label', 'Já vi: ' + a.n);
     l.append(c, 'Já vi'); return l;
   }
   function cartao(a) {
     var d = el('div', 'ave' + (vistas[a.id] ? ' vista' : '')), b = el('button', 'abre'); b.type = 'button'; b.dataset.ficha = a.id; d.dataset.ave = a.id;
-    b.append(foto(a), el('b', '', nome(a)), el('i', '', a.sci)); d.append(b, caixa(a)); return d;
+    if (a.va) { var p = el('span', 'par'); p.append(foto(a)); a.va.forEach(function (v) { p.append(quadro(outra(v), maiuscula(v.t))); }); b.append(p); } else b.append(foto(a));
+    b.append(el('b', '', nome(a)), el('i', '', a.sci)); d.append(b, caixa(a)); return d;
   }
 
   function nota(a, q) {                     // lower is better; -1 = no match
@@ -38,7 +43,9 @@
   }
   function passa(a) {
     var tem = function (lista, valores) { return valores.some(function (x) { return lista.indexOf(x) >= 0; }); };
-    return f.c.every(function (x) { return a.c.indexOf(x) >= 0; }) && f.d.every(function (x) { return a.d.indexOf(x) >= 0; }) &&
+    // the colours may be those of the main drawing or those of the young or female
+    var cores = [a.c].concat((a.va || []).map(function (v) { return v.c; }));
+    return cores.some(function (c) { return f.c.every(function (x) { return c.indexOf(x) >= 0; }); }) && f.d.every(function (x) { return a.d.indexOf(x) >= 0; }) &&
       (!f.t.length || f.t.indexOf(String(a.t)) >= 0) && (!f.o.length || tem(a.o, f.o)) && (!f.g.length || f.g.indexOf(a.g) >= 0) &&
       (!f.e.length || a.e) && (!f.v.length || f.v.indexOf(vistas[a.id] ? 's' : 'n') >= 0);
   }
@@ -107,7 +114,16 @@
       var l = el('a', '', 'Ver fotos e sons no ' + s[0]); l.href = s[1]; l.target = '_blank'; l.rel = 'noopener'; pe.append(l);
     });
     var img = foto(a, 'foto'); img.loading = 'eager';
-    d.append(x, img, h); if (a.txt) d.append(el('p', '', a.txt)); d.append(dl, caixa(a));
+    if (!a.va) d.append(x, img, h); else {
+      // the main drawing and the young or female in the same size, to compare
+      var vs = el('div', 'variantes'), f0 = el('figure'), l0 = el('figcaption'); l0.append(el('b', '', maiuscula(a.va[0].p))); f0.append(img, l0); vs.append(f0);
+      a.va.forEach(function (v) {
+        var fig = el('figure'), leg = el('figcaption'), l = el('a', '', v.a ? 'Foto: ' + v.a : 'Foto'); l.href = v.u; l.target = '_blank'; l.rel = 'noopener';
+        var lic = el('a', '', v.l); lic.href = v.l === 'CC0' ? 'https://creativecommons.org/publicdomain/zero/1.0/deed.pt-br' : 'https://creativecommons.org/licenses/by/4.0/deed.pt-br'; lic.target = '_blank'; lic.rel = 'noopener';
+        leg.append(el('b', '', maiuscula(v.t)), l, ', ', lic, ', editada (fundo removido)'); var i = outra(v); i.className = 'foto'; i.loading = 'eager'; fig.append(i, leg); vs.append(fig);
+      }); d.append(x, h, vs);
+    }
+    if (a.txt) d.append(el('p', '', a.txt)); d.append(dl, caixa(a));
     if (a.f) {
       var fs = el('div', 'fotos'); a.f.forEach(function (ft) {
         var fig = el('figure'), l = el('a'), i = el('img'), leg = [ft[1], ft[2] && 'Foto: ' + ft[2]].filter(Boolean).join('. ');
@@ -124,20 +140,21 @@
   // save every picture on the device, a few at a time; anything missing is tried again on the next visit
   function offline() {
     if (!('serviceWorker' in navigator) || !window.caches) return;
-    var p = $('offline'), nome = 'aves-img-' + versao, feitas = 0, falhas = 0, fila;
+    var p = $('offline'), nome = 'aves-img-' + versao, feitas = 0, falhas = 0, fila, todas = [];
+    aves.forEach(function (a) { todas.push(imagem(a)); (a.va || []).forEach(function (v) { todas.push(base + 'img/' + v.i); }); });
     navigator.serviceWorker.register(base + 'sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function () { return caches.open(nome); }).then(function (c) {
       return c.keys().then(function (ks) {
         var tem = {}; ks.forEach(function (k) { tem[k.url] = 1; });
-        fila = aves.map(function (a) { return new URL(imagem(a), location.href).href; }).filter(function (u) { return !tem[u]; }); feitas = aves.length - fila.length;
+        fila = todas.map(function (u) { return new URL(u, location.href).href; }).filter(function (u) { return !tem[u]; }); feitas = todas.length - fila.length;
         function proxima() {
           if (!fila.length) return;
-          p.textContent = 'Salvando para usar sem internet: ' + feitas + ' de ' + aves.length + '.';
+          p.textContent = 'Salvando para usar sem internet: ' + feitas + ' de ' + todas.length + '.';
           return c.add(fila.shift()).then(function () { feitas++; }, function () { falhas++; }).then(function () { if (falhas < 6) return proxima(); });
         }
         return Promise.all([1, 2, 3, 4].map(proxima));
       });
     }).then(function () {
-      if (feitas < aves.length) { p.textContent = 'O guia ainda não foi todo salvo para usar sem internet. Abra de novo quando tiver sinal.'; return; }
+      if (feitas < todas.length) { p.textContent = 'O guia ainda não foi todo salvo para usar sem internet. Abra de novo quando tiver sinal.'; return; }
       p.textContent = 'Pronto para usar sem internet neste aparelho.';
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
       return caches.keys().then(function (ks) { ks.forEach(function (k) { if (k.indexOf('aves-img-') === 0 && k !== nome) caches.delete(k); }); });

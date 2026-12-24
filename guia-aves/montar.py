@@ -10,6 +10,7 @@ SITE = AQUI.parent / 'static' / 'aves'
 CORES = dict(preto='p', branco='b', cinza='c', marrom='m', amarelo='a', laranja='l', vermelho='r', rosa='s', verde='v', azul='z')
 ONDE = {'água': 'A', 'campo': 'C', 'mata': 'M', 'casas': 'Q', 'voando': 'V'}
 DETALHES = {'topete': 'T', 'cauda comprida': 'L', 'bico comprido': 'K', 'bico curvado': 'U', 'listras': 'R', 'noite': 'N'}
+TIPOS = {'jovem': 'jovem', 'fêmea': 'femea'}
 LISTAS = {'Estância Natureza': 1, 'Lins': 0}
 FOTO = {'.jpg', '.jpeg', '.png', '.webp'}
 erros = []
@@ -49,12 +50,35 @@ def fotos(ave_id):
     return lista
 
 
+def variantes():
+    """variantes.csv: jovens e fêmeas diferentes do desenho principal. Imagem em static/aves/img/<id>-jovem.webp ou <id>-femea.webp"""
+    tudo = {}
+    with open(AQUI / 'variantes.csv', encoding='utf-8-sig', newline='') as arq:
+        texto = arq.read()
+    for v in csv.DictReader(texto.splitlines(), delimiter=';' if texto.split('\n')[0].count(';') > 3 else ','):
+        if v['tipo'] not in TIPOS:
+            erros.append(f'variantes.csv, {v["id"]}: tipo deve ser {" ou ".join(TIPOS)}')
+            continue
+        img = SITE / 'img' / f'{v["id"]}-{TIPOS[v["tipo"]]}.webp'
+        if not img.exists():
+            erros.append(f'variantes.csv, {v["id"]}: falta a imagem static/aves/img/{img.name}')
+            continue
+        with Image.open(img) as im:
+            w, h = im.size
+        tudo.setdefault(v['id'], []).append(dict(t=v['tipo'], p=v['principal'], i=f'{img.name}?v={hashlib.md5(img.read_bytes()).hexdigest()[:8]}', w=w, h=h,
+                                                 c=codigos(v, 'cores', CORES), a=v['autor'], l=v['licenca'], u=v['link']))
+    return tudo
+
+
 (SITE / 'fotos').mkdir(parents=True, exist_ok=True)
 with open(AQUI / 'aves.csv', encoding='utf-8-sig', newline='') as arq:
     texto = arq.read()
 linhas = list(csv.DictReader(texto.splitlines(), delimiter=';' if texto.split('\n')[0].count(';') > 5 else ','))
 ids = [a['id'] for a in linhas]
-grupos, aves, marca = {}, [], hashlib.md5()
+grupos, aves, marca, outras = {}, [], hashlib.md5(), variantes()
+for i in outras:
+    if i not in ids:
+        erros.append(f'variantes.csv: a ave "{i}" não existe')
 for a in linhas:
     if ids.count(a['id']) > 1 or not re.fullmatch(r'[a-z0-9-]+', a['id']):
         erros.append(f'id repetido ou inválido: "{a["id"]}" (só letras sem acento, números e hífen)')
@@ -82,6 +106,8 @@ for a in linhas:
                e=LISTAS.get(a['lista'], 0), s=partes(a['parecidas']), eb=a['codigo_ebird'], w=w, h=h)
     if a['texto'].strip():
         ave['txt'] = a['texto'].strip()
+    if a['id'] in outras:
+        ave['va'] = outras[a['id']]
     f = fotos(a['id'])
     if f:
         ave['f'] = f

@@ -26,6 +26,15 @@ Edite `guia-aves/aves.csv`. Separe vários valores com `;`.
 Crie uma linha em `aves.csv` e coloque a ilustração em `static/aves/img/<id>.webp`.
 O `id` é o nome da ave no WikiAves, sem acentos e com hífens (`bem-te-vi`). O link para o WikiAves é feito a partir dele.
 
+## Mostrar o jovem ou a fêmea
+
+Só vale a pena quando ele parece outra ave. Aparece pequeno ao lado do desenho principal e maior na ficha.
+
+1. Salve a imagem recortada, com fundo transparente, em `static/aves/img/<id>-jovem.webp` ou `static/aves/img/<id>-femea.webp`.
+2. Crie uma linha em `guia-aves/variantes.csv` com `tipo` (jovem ou fêmea), `principal` (o que o desenho principal mostra: macho ou adulto), as `cores`, o `autor`, a `licenca` (CC BY 4.0 ou CC0) e o `link` da foto.
+
+As cores também valem no filtro. Não invente partes da ave que não aparecem na foto.
+
 ## Publicar
 
 Ao enviar para o `main`, o GitHub monta o guia e publica o site. Se houver erro na planilha, a publicação para e mostra o que corrigir.

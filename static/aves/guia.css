@@ -39,6 +39,11 @@ legend{padding:0;font-weight:600;font-size:.9rem;margin-bottom:5px}
 .ave.vista{border-color:var(--verde);box-shadow:inset 0 0 0 1px var(--verde)}
 .abre{flex:1;display:flex;flex-direction:column;align-items:center;border:0;background:none;padding:10px 8px 6px;text-align:center;cursor:pointer}
 .abre img{width:100%;height:125px;object-fit:contain;object-position:bottom;margin-bottom:8px}
+.par{display:flex;align-items:flex-end;width:100%;gap:4px;margin-bottom:8px}
+.par>img{flex:1.7;width:0;min-width:0;margin:0}
+.quadro{flex:1;min-width:0}
+.quadro img{display:block;height:72px;margin:0 0 2px}
+.quadro small{display:block;color:var(--suave);font-size:.78rem;line-height:1.2}
 .abre b{line-height:1.25;overflow-wrap:break-word;max-width:100%}
 .abre i{font-size:.8rem;color:var(--suave)}
 .vi{display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;border-top:1px solid var(--linha);cursor:pointer;font-size:.92rem}
@@ -59,6 +64,8 @@ dialog::backdrop{background:#0009}
 figure{margin:0}
 .fotos img{display:block;width:100%;height:auto;border-radius:8px}
 figcaption{font-size:.8rem;color:var(--suave);padding-top:3px}
+.variantes{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:14px;text-align:center}
+.variantes figcaption b{display:block;font-size:1rem;color:var(--texto)}
 .mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px}
 .mini button{border:1px solid var(--linha);border-radius:8px;background:#fff;padding:8px 4px;cursor:pointer;font-size:.85rem;line-height:1.25}
 .mini img{display:block;width:100%;height:78px;object-fit:contain;margin-bottom:4px}
