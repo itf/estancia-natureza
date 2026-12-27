@@ -100,10 +100,16 @@ for a in linhas:
     except ValueError:
         erros.append(f'{a["id"]}: peso_g precisa ser um número')
         continue
+    cm = re.fullmatch(r'(~?)(\d+(?:[.,]\d+)?)', a['comprimento_cm'].strip())
+    if not cm:
+        erros.append(f'{a["id"]}: comprimento_cm precisa ser um número (com ~ na frente se for estimado)')
+        continue
     g = grupos.setdefault(a['tipo'], 'g%d' % len(grupos))
     ave = dict(id=a['id'], n=a['nome'], pop=a['nome_popular'], sci=a['nome_cientifico'], en=a['nome_ingles'], g=g,
-               t=sum(peso >= x for x in (22, 45, 130, 450)), c=codigos(a, 'cores', CORES), o=codigos(a, 'onde', ONDE), d=codigos(a, 'detalhes', DETALHES),
+               t=sum(peso >= x for x in (22, 45, 130, 450)), cm=float(cm[2].replace(',', '.')), c=codigos(a, 'cores', CORES), o=codigos(a, 'onde', ONDE), d=codigos(a, 'detalhes', DETALHES),
                e=LISTAS.get(a['lista'], 0), s=partes(a['parecidas']), eb=a['codigo_ebird'], w=w, h=h)
+    if cm[1]:
+        ave['est'] = 1
     if a['texto'].strip():
         ave['txt'] = a['texto'].strip()
     if a['id'] in outras:

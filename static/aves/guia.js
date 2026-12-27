@@ -4,7 +4,11 @@
   var CHAVE = 'estancia-aves-vistas';
   var CORES = { p: ['Preto', '#1d1d1f'], b: ['Branco', '#fff'], c: ['Cinza', '#9a9da1'], m: ['Marrom', '#8a5a33'], a: ['Amarelo', '#f4c81f'], l: ['Laranja', '#ea7f22'], r: ['Vermelho', '#d3222a'], s: ['Rosa', '#ef8fa8'], v: ['Verde', '#3f9a45'], z: ['Azul', '#2d78c8'] };
   var TAM = ['Menor que um pardal', 'Como um pardal', 'Como um sabiá', 'Como uma pomba', 'Maior que uma pomba'];
+  var PESO = ['menor que o de um pardal', 'como o de um pardal', 'como o de um sabiá', 'como o de uma pomba', 'maior que o de uma pomba'];
+  // well-known birds, from small to large, used to show the size of the others
+  var CONHECIDAS = [['pardal', 'pardal', 'um'], ['sabia-laranjeira', 'sabiá', 'um'], ['pombo-domestico', 'pomba', 'uma'], ['urubu-preto', 'urubu', 'um']];
   var ONDE = { A: 'Na água ou na beira', C: 'Campo e pasto', M: 'Mata e árvores', Q: 'Perto de casas', V: 'Voando no alto' };
+  var ONDE_CURTO = { A: 'Água', C: 'Campo', M: 'Mata', Q: 'Casas', V: 'Voando' };
   var DET = { T: 'Topete', L: 'Cauda comprida', K: 'Bico comprido', U: 'Bico curvado', R: 'Listras ou pintas', N: 'Ativa à noite' };
   var aves = [], por = {}, grupos = {}, vistas = ler(), guarda = true, versao = '';
   var f = { c: [], t: [], o: [], d: [], g: [], e: [], v: [] };
@@ -77,35 +81,67 @@
     if (filtrado) { var b = el('button', '', 'Limpar busca'); b.type = 'button'; b.onclick = function () { $('q').value = ''; Object.keys(f).forEach(function (k) { f[k] = []; }); document.querySelectorAll('.op').forEach(function (o) { o.setAttribute('aria-pressed', 'false'); }); mostrar(); }; r.append(b); }
   }
 
+  // the drawings have no scale of their own: the longest side is taken as the body length
+  function escala(a) { return a.cm / Math.max(a.w, a.h); }
+  // the bird next to the two well-known birds closest in size, all in the same scale
+  function comparacao(a) {
+    var NS = 'http://www.w3.org/2000/svg', L = 320, ALT = 120, fig = el('figure', 'tamanho');
+    var refs = CONHECIDAS.map(function (c) { return { a: por[c[0]], n: c[1], um: c[2] + ' ' + c[1] }; }).filter(function (r) { return r.a && r.a !== a; });
+    var i = refs.filter(function (r) { return r.a.cm < a.cm; }).length, de = Math.min(Math.max(i - 1, 0), refs.length - 2);
+    var menor = refs[i - 1], maior = refs[i], igual = refs.filter(function (r) { return Math.abs(a.cm / r.a.cm - 1) <= .1; })[0];
+    var itens = refs.slice(de, de + 2).concat({ a: a, n: a.n, eu: 1 }).sort(function (x, y) { return x.a.cm - y.a.cm; });
+    var s = ALT / Math.max.apply(null, itens.map(function (t) { return t.a.h * escala(t.a); }));
+    function larguras() { return itens.map(function (t) { return Math.max(t.a.w * escala(t.a) * s, t.eu ? 124 : 60) + 8; }); }
+    function soma(l) { return l.reduce(function (x, y) { return x + y; }, 0); }
+    while (soma(larguras()) > L) s *= .97;
+    var ls = larguras(), x = (L - soma(ls)) / 2, h = Math.max.apply(null, itens.map(function (t) { return t.a.h * escala(t.a) * s; })), svg = document.createElementNS(NS, 'svg');
+    function no(tag, at) { var e = document.createElementNS(NS, tag); Object.keys(at).forEach(function (k) { e.setAttribute(k, at[k]); }); svg.append(e); return e; }
+    svg.setAttribute('viewBox', '0 0 ' + L + ' ' + (h + 22)); svg.setAttribute('aria-hidden', 'true');
+    itens.forEach(function (t, j) {
+      var w = t.a.w * escala(t.a) * s, hh = t.a.h * escala(t.a) * s, meio = x + ls[j] / 2; x += ls[j];
+      no('image', { href: imagem(t.a), x: meio - w / 2, y: h - hh, width: w, height: hh });
+      no('text', { x: meio, y: h + 16, 'text-anchor': 'middle', 'class': t.eu ? 'eu' : '' }).textContent = t.eu && t.n.length > 17 ? 'esta ave' : t.n;
+    });
+    var frase = igual ? 'Mais ou menos do comprimento de ' + igual.um : menor && maior ? 'Maior que ' + menor.um + ' e menor que ' + maior.um : menor ? 'Maior que ' + menor.um : 'Menor que ' + maior.um;
+    fig.append(svg, el('figcaption', '', frase + '.')); return fig;
+  }
+
   function filtros() {
-    var caixaF = $('filtros');
-    function grupo(titulo, chave, ops) {
-      var fs = el('fieldset'), d = el('div', 'ops'); fs.append(el('legend', '', titulo));
+    var caixaF = $('filtros'), corpo = el('div', 'corpo'); caixaF.append(corpo);
+    function grupo(titulo, chave, ops, cls, onde) {
+      var fs = el('fieldset'), d = el('div', 'ops' + (cls ? ' ' + cls : '')); fs.append(el('legend', '', titulo));
       ops.forEach(function (o) {
         var b = el('button', 'op'); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
         if (o[2]) { var c = el('span', 'cor'); c.style.background = o[2]; b.append(c); }
-        b.append(o[1]);
-        b.onclick = function () { var i = f[chave].indexOf(o[0]); if (i < 0) f[chave].push(o[0]); else f[chave].splice(i, 1); b.setAttribute('aria-pressed', String(i < 0)); mostrar(); };
+        if (o[3]) { var m = foto(o[3]); m.style.height = o[3].h * escala(o[3]) * 1.5 + 'px'; m.style.width = 'auto'; b.append(m); }
+        b.append(o[1]); if (o[4]) b.setAttribute('aria-label', o[4]);
+        var ch = o[5] || chave;
+        b.onclick = function () { var i = f[ch].indexOf(o[0]); if (i < 0) f[ch].push(o[0]); else f[ch].splice(i, 1); b.setAttribute('aria-pressed', String(i < 0)); mostrar(); };
         d.append(b);
-      }); fs.append(d); caixaF.append(fs);
+      }); fs.append(d); (onde || corpo).append(fs);
     }
     var pares = function (o) { return Object.keys(o).map(function (k) { return [k, o[k]]; }); };
-    grupo('Cores (a ave tem todas as escolhidas)', 'c', Object.keys(CORES).map(function (k) { return [k, CORES[k][0], CORES[k][1]]; }));
-    grupo('Tamanho', 't', TAM.map(function (t, i) { return [String(i), t]; }));
-    grupo('Onde você viu', 'o', pares(ONDE));
+    grupo('Cores (a ave tem todas as escolhidas)', 'c', Object.keys(CORES).map(function (k) { return [k, CORES[k][0], CORES[k][1]]; }), 'cinco cores');
+    grupo('Tamanho', 't', TAM.map(function (t, i) { var c = CONHECIDAS[i - 1]; return i > 0 && i < 4 ? [String(i), c[1], '', por[c[0]], t] : [String(i), i ? 'maior que pomba' : 'menor que pardal', '', null, t]; }), 'cinco tam');
+    grupo('Onde você viu', 'o', Object.keys(ONDE).map(function (k) { return [k, ONDE_CURTO[k], '', null, ONDE[k]]; }), 'cinco');
     grupo('Detalhes', 'd', pares(DET));
-    grupo('Lista', 'e', [['e', 'Só as da Estância Natureza']]);
-    grupo('Minhas aves', 'v', [['s', 'Já vi'], ['n', 'Ainda não vi']]);
-    grupo('Tipo de ave', 'g', pares(grupos));
-    var ver = el('button', 'ver'); ver.type = 'button'; ver.id = 'ver'; ver.onclick = function () { $('abrir').click(); window.scrollTo(0, document.querySelector('.busca').offsetTop); }; caixaF.append(ver);
-    $('abrir').onclick = function () { var h = caixaF.hidden; caixaF.hidden = !h; this.setAttribute('aria-expanded', String(h)); };
+    grupo('Listas', 'e', [['e', 'Da Estância'], ['s', 'Já vi', '', null, '', 'v'], ['n', 'Ainda não vi', '', null, '', 'v']]);
+    var tipos = el('details'); tipos.append(el('summary', '', 'Tipo de ave')); corpo.append(tipos);
+    grupo('Tipo de ave', 'g', pares(grupos), '', tipos);
+    var ver = el('button', 'ver'); ver.type = 'button'; ver.id = 'ver'; ver.onclick = function () { $('abrir').click(); topo(); }; caixaF.append(ver);
+    var barra = document.querySelector('.busca');
+    function topo() { window.scrollTo(0, $('resumo').offsetTop - barra.offsetHeight - 14); }   // first results, just below the search bar
+    $('abrir').onclick = function () {
+      var h = caixaF.hidden; caixaF.hidden = !h; this.setAttribute('aria-expanded', String(h)); raiz.classList.toggle('filtrando', h);
+      if (h && barra.getBoundingClientRect().top > 0) topo();   // keep the search bar above the panel
+    };
   }
 
   function ficha(id) {
     var a = por[id], d = $('ficha'); if (!a) return;
     d.textContent = ''; var x = el('button', 'fechar', 'Fechar'); x.type = 'button'; x.onclick = function () { d.close(); };
     var h = el('h2', '', nome(a)); h.id = 'ficha-nome'; var dl = el('dl');
-    [['Nome científico', a.sci, 'i'], ['Em inglês', a.en], ['Tamanho', TAM[a.t]], ['Cores', a.c.map(function (c) { return CORES[c][0].toLowerCase(); }).join(', ')],
+    [['Nome científico', a.sci, 'i'], ['Em inglês', a.en], ['Comprimento', 'cerca de ' + Math.round(a.cm) + ' cm, do bico à ponta da cauda' + (a.est ? ' (estimado)' : '')], ['Peso', PESO[a.t]], ['Cores', a.c.map(function (c) { return CORES[c][0].toLowerCase(); }).join(', ')],
      ['Onde', a.o.map(function (o) { return ONDE[o]; }).join('; ')], ['Detalhes', a.d.map(function (o) { return DET[o]; }).join(', ')], ['Tipo', grupos[a.g]],
      ['Lista', a.e ? 'Estância Natureza' : 'Lins']].forEach(function (l) { if (!l[1]) return; var dd = el('dd'); dd.append(l[2] ? el(l[2], '', l[1]) : l[1]); dl.append(el('dt', '', l[0]), dd); });
     var m = el('div', 'mini'); a.s.forEach(function (s) { var b = el('button'); b.type = 'button'; b.dataset.ficha = s; b.append(foto(por[s]), nome(por[s])); m.append(b); });
@@ -123,7 +159,7 @@
         leg.append(el('b', '', maiuscula(v.t)), l, ', ', lic, ', editada (fundo removido)'); var i = outra(v); i.className = 'foto'; i.loading = 'eager'; fig.append(i, leg); vs.append(fig);
       }); d.append(x, h, vs);
     }
-    if (a.txt) d.append(el('p', '', a.txt)); d.append(dl, caixa(a));
+    if (a.txt) d.append(el('p', '', a.txt)); d.append(comparacao(a), dl, caixa(a));
     if (a.f) {
       var fs = el('div', 'fotos'); a.f.forEach(function (ft) {
         var fig = el('figure'), l = el('a'), i = el('img'), leg = [ft[1], ft[2] && 'Foto: ' + ft[2]].filter(Boolean).join('. ');

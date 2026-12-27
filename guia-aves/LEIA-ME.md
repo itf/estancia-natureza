@@ -18,6 +18,8 @@ Edite `guia-aves/aves.csv`. Separe vários valores com `;`.
 - `cores`: preto, branco, cinza, marrom, amarelo, laranja, vermelho, rosa, verde, azul
 - `onde`: água, campo, mata, casas, voando
 - `detalhes`: topete, cauda comprida, bico comprido, bico curvado, listras, noite
+- `peso_g`: peso em gramas; define o grupo do filtro de tamanho
+- `comprimento_cm`: do bico à ponta da cauda; define a comparação de tamanho na ficha. Use `~` na frente quando for estimado (`~12.2`)
 - `parecidas`: os `id` das aves parecidas, da mais para a menos parecida
 - `texto`: um texto livre que aparece na ficha da ave
 
