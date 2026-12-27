@@ -1,5 +1,5 @@
 // Lets the bird guide open without internet. Pictures are stored by guia.js, which can show progress.
-const PAGINA = 'aves-pagina-v3';
+const PAGINA = 'aves-pagina-v4';
 const ARQUIVOS = ['./', 'guia.css', 'guia.js', 'aves.json', 'manifest.webmanifest'];
 
 self.addEventListener('install', e => e.waitUntil(
