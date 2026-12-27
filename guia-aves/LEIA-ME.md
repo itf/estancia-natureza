@@ -21,11 +21,22 @@ Edite `guia-aves/aves.csv`. Separe vários valores com `;`.
 - `peso_g`: peso em gramas; define o grupo do filtro de tamanho
 - `comprimento_cm`: do bico à ponta da cauda; define a comparação de tamanho na ficha. Use `~` na frente quando for estimado (`~12.2`)
 - `parecidas`: os `id` das aves parecidas, da mais para a menos parecida
+- `wikipedia`: título do artigo na Wikipédia em português (`Quero-quero`); vazio se não houver
+- `xeno_canto`: final do endereço da ave no xeno-canto (`Vanellus-chilensis`); vazio se não houver
 - `texto`: um texto livre que aparece na ficha da ave
+
+## Pontos do bico e da cauda
+
+`guia-aves/pontas.csv` guarda onde ficam a ponta do bico (primeiro ponto) e a ponta da cauda (último ponto) em cada ilustração. Eles põem os desenhos na mesma escala: a distância entre os dois é o `comprimento_cm`.
+
+- Cada ponto é `x y`, em % da largura e da altura da imagem, a partir do canto de cima à esquerda. Os pontos são separados por `;`.
+- Pontos no meio seguem o pescoço dobrado (garças, tuiuiú) ou a cauda levantada (corruíra, saracuras).
+- Nas corujas e no urutau, que olham de frente, o primeiro ponto é o alto da cabeça.
+- Se trocar uma ilustração, marque os pontos dela de novo.
 
 ## Adicionar uma ave
 
-Crie uma linha em `aves.csv` e coloque a ilustração em `static/aves/img/<id>.webp`.
+Crie uma linha em `aves.csv` e coloque a ilustração em `static/aves/img/<id>.webp` e os pontos do bico e da cauda em `pontas.csv`.
 O `id` é o nome da ave no WikiAves, sem acentos e com hífens (`bem-te-vi`). O link para o WikiAves é feito a partir dele.
 
 ## Mostrar o jovem ou a fêmea

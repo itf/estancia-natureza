@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Monta os dados do guia de aves a partir de aves.csv, das ilustrações e da pasta fotos/.
 Uso: python3 guia-aves/montar.py   (precisa do Pillow: pip install pillow)"""
-import csv, hashlib, json, re, sys
+import csv, hashlib, json, math, re, sys
 from pathlib import Path
 from PIL import Image, ImageOps
 
@@ -70,6 +70,17 @@ def variantes():
     return tudo
 
 
+def bico_cauda(pontos, w, h):
+    """pontas.csv: pontos do bico à cauda, em % da largura e da altura -> comprimento em % do maior lado da imagem"""
+    try:
+        ps = [(float(x) * w / 100, float(y) * h / 100) for x, y in (p.split() for p in partes(pontos))]
+    except ValueError:
+        return 0
+    return round(100 * sum(math.dist(a, b) for a, b in zip(ps, ps[1:])) / max(w, h))
+
+
+with open(AQUI / 'pontas.csv', encoding='utf-8-sig', newline='') as arq:
+    pontas = {p['id']: p['pontos'] for p in csv.DictReader(arq)}
 (SITE / 'fotos').mkdir(parents=True, exist_ok=True)
 with open(AQUI / 'aves.csv', encoding='utf-8-sig', newline='') as arq:
     texto = arq.read()
@@ -104,10 +115,17 @@ for a in linhas:
     if not cm:
         erros.append(f'{a["id"]}: comprimento_cm precisa ser um número (com ~ na frente se for estimado)')
         continue
+    bc = bico_cauda(pontas.get(a['id'], ''), w, h)
+    if not bc:
+        erros.append(f'{a["id"]}: faltam os pontos do bico e da cauda em pontas.csv, por exemplo "0 12.5; 98 80"')
+        continue
     g = grupos.setdefault(a['tipo'], 'g%d' % len(grupos))
     ave = dict(id=a['id'], n=a['nome'], pop=a['nome_popular'], sci=a['nome_cientifico'], en=a['nome_ingles'], g=g,
-               t=sum(peso >= x for x in (22, 45, 130, 450)), cm=float(cm[2].replace(',', '.')), c=codigos(a, 'cores', CORES), o=codigos(a, 'onde', ONDE), d=codigos(a, 'detalhes', DETALHES),
+               t=sum(peso >= x for x in (22, 45, 130, 450)), cm=float(cm[2].replace(',', '.')), bc=bc, p=peso, c=codigos(a, 'cores', CORES), o=codigos(a, 'onde', ONDE), d=codigos(a, 'detalhes', DETALHES),
                e=LISTAS.get(a['lista'], 0), s=partes(a['parecidas']), eb=a['codigo_ebird'], w=w, h=h)
+    for campo, coluna in (('wp', 'wikipedia'), ('xc', 'xeno_canto')):
+        if a[coluna].strip():
+            ave[campo] = a[coluna].strip()
     if cm[1]:
         ave['est'] = 1
     if a['texto'].strip():

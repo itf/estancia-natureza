@@ -3,10 +3,9 @@
   var raiz = document.getElementById('guia'), base = raiz.dataset.base, $ = function (id) { return document.getElementById(id); };
   var CHAVE = 'estancia-aves-vistas';
   var CORES = { p: ['Preto', '#1d1d1f'], b: ['Branco', '#fff'], c: ['Cinza', '#9a9da1'], m: ['Marrom', '#8a5a33'], a: ['Amarelo', '#f4c81f'], l: ['Laranja', '#ea7f22'], r: ['Vermelho', '#d3222a'], s: ['Rosa', '#ef8fa8'], v: ['Verde', '#3f9a45'], z: ['Azul', '#2d78c8'] };
-  var TAM = ['Menor que um pardal', 'Como um pardal', 'Como um sabiá', 'Como uma pomba', 'Maior que uma pomba'];
-  var PESO = ['menor que o de um pardal', 'como o de um pardal', 'como o de um sabiá', 'como o de uma pomba', 'maior que o de uma pomba'];
+  var TAM = ['Menor que um pardal', 'Como um pardal', 'Como um bem-te-vi', 'Como uma pomba', 'Maior que uma pomba'];
   // well-known birds, from small to large, used to show the size of the others
-  var CONHECIDAS = [['pardal', 'pardal', 'um'], ['sabia-laranjeira', 'sabiá', 'um'], ['pombo-domestico', 'pomba', 'uma'], ['urubu-preto', 'urubu', 'um']];
+  var CONHECIDAS = [['pardal', 'pardal', 'um'], ['bem-te-vi', 'bem-te-vi', 'um'], ['pombo-domestico', 'pomba', 'uma'], ['urubu-preto', 'urubu', 'um']];
   var ONDE = { A: 'Na água ou na beira', C: 'Campo e pasto', M: 'Mata e árvores', Q: 'Perto de casas', V: 'Voando no alto' };
   var ONDE_CURTO = { A: 'Água', C: 'Campo', M: 'Mata', Q: 'Casas', V: 'Voando' };
   var DET = { T: 'Topete', L: 'Cauda comprida', K: 'Bico comprido', U: 'Bico curvado', R: 'Listras ou pintas', N: 'Ativa à noite' };
@@ -81,17 +80,20 @@
     if (filtrado) { var b = el('button', '', 'Limpar busca'); b.type = 'button'; b.onclick = function () { $('q').value = ''; Object.keys(f).forEach(function (k) { f[k] = []; }); document.querySelectorAll('.op').forEach(function (o) { o.setAttribute('aria-pressed', 'false'); }); mostrar(); }; r.append(b); }
   }
 
-  // the drawings have no scale of their own: the longest side is taken as the body length
-  function escala(a) { return a.cm / Math.max(a.w, a.h); }
+  // the drawings have no scale of their own: bc is the distance from beak to tail, in % of the longest side
+  function escala(a) { return a.cm / (Math.max(a.w, a.h) * a.bc / 100); }
+  // two digits are enough for an approximate weight: 6 kg, 1,2 kg, 350 g, 26 g
+  function peso(g) { var n = Number(g.toPrecision(2)); return (n < 1000 ? n + ' g' : n / 1000 + ' kg').replace('.', ','); }
+  function igualCm(a, b) { return Math.abs(a.cm - b.cm) <= b.cm * .1; }
   // the bird next to the two well-known birds closest in size, all in the same scale
   function comparacao(a) {
     var NS = 'http://www.w3.org/2000/svg', L = 320, ALT = 120, fig = el('figure', 'tamanho');
     var refs = CONHECIDAS.map(function (c) { return { a: por[c[0]], n: c[1], um: c[2] + ' ' + c[1] }; }).filter(function (r) { return r.a && r.a !== a; });
     var i = refs.filter(function (r) { return r.a.cm < a.cm; }).length, de = Math.min(Math.max(i - 1, 0), refs.length - 2);
-    var menor = refs[i - 1], maior = refs[i], igual = refs.filter(function (r) { return Math.abs(a.cm / r.a.cm - 1) <= .1; })[0];
-    var itens = refs.slice(de, de + 2).concat({ a: a, n: a.n, eu: 1 }).sort(function (x, y) { return x.a.cm - y.a.cm; });
+    var menor = refs[i - 1], maior = refs[i], igual = refs.filter(function (r) { return igualCm(a, r.a); })[0];
+    var itens = refs.slice(de, de + 2).concat({ a: a, n: a.n, eu: 1 }).sort(function (x, y) { return igualCm(x.a, y.a) ? x.a.p - y.a.p : x.a.cm - y.a.cm; });   // same length: the lighter one first
     var s = ALT / Math.max.apply(null, itens.map(function (t) { return t.a.h * escala(t.a); }));
-    function larguras() { return itens.map(function (t) { return Math.max(t.a.w * escala(t.a) * s, t.eu ? 124 : 60) + 8; }); }
+    function larguras() { return itens.map(function (t) { return Math.max(t.a.w * escala(t.a) * s, t.eu ? 130 : 60) + 8; }); }
     function soma(l) { return l.reduce(function (x, y) { return x + y; }, 0); }
     while (soma(larguras()) > L) s *= .97;
     var ls = larguras(), x = (L - soma(ls)) / 2, h = Math.max.apply(null, itens.map(function (t) { return t.a.h * escala(t.a) * s; })), svg = document.createElementNS(NS, 'svg');
@@ -102,7 +104,7 @@
       no('image', { href: imagem(t.a), x: meio - w / 2, y: h - hh, width: w, height: hh });
       no('text', { x: meio, y: h + 16, 'text-anchor': 'middle', 'class': t.eu ? 'eu' : '' }).textContent = t.eu && t.n.length > 17 ? 'esta ave' : t.n;
     });
-    var frase = igual ? 'Mais ou menos do comprimento de ' + igual.um : menor && maior ? 'Maior que ' + menor.um + ' e menor que ' + maior.um : menor ? 'Maior que ' + menor.um : 'Menor que ' + maior.um;
+    var frase = igual ? 'Mais ou menos do comprimento de ' + igual.um + (a.p < igual.a.p * .75 ? ', mas mais leve' : a.p > igual.a.p * 1.33 ? ', mas mais pesada' : '') : menor && a.p < menor.a.p * .75 ? 'Mais comprida que ' + menor.um + ', mas mais leve' : menor && maior ? 'Maior que ' + menor.um + ' e menor que ' + maior.um : menor ? 'Maior que ' + menor.um : 'Menor que ' + maior.um;
     fig.append(svg, el('figcaption', '', frase + '.')); return fig;
   }
 
@@ -141,13 +143,15 @@
     var a = por[id], d = $('ficha'); if (!a) return;
     d.textContent = ''; var x = el('button', 'fechar', 'Fechar'); x.type = 'button'; x.onclick = function () { d.close(); };
     var h = el('h2', '', nome(a)); h.id = 'ficha-nome'; var dl = el('dl');
-    [['Nome científico', a.sci, 'i'], ['Em inglês', a.en], ['Comprimento', 'cerca de ' + Math.round(a.cm) + ' cm, do bico à ponta da cauda' + (a.est ? ' (estimado)' : '')], ['Peso', PESO[a.t]], ['Cores', a.c.map(function (c) { return CORES[c][0].toLowerCase(); }).join(', ')],
+    [['Nome científico', a.sci, 'i'], ['Em inglês', a.en], ['Comprimento', 'cerca de ' + Math.round(a.cm) + ' cm, do bico à ponta da cauda' + (a.est ? ' (estimado)' : '')], ['Peso', 'cerca de ' + peso(a.p)], ['Cores', a.c.map(function (c) { return CORES[c][0].toLowerCase(); }).join(', ')],
      ['Onde', a.o.map(function (o) { return ONDE[o]; }).join('; ')], ['Detalhes', a.d.map(function (o) { return DET[o]; }).join(', ')], ['Tipo', grupos[a.g]],
      ['Lista', a.e ? 'Estância Natureza' : 'Lins']].forEach(function (l) { if (!l[1]) return; var dd = el('dd'); dd.append(l[2] ? el(l[2], '', l[1]) : l[1]); dl.append(el('dt', '', l[0]), dd); });
     var m = el('div', 'mini'); a.s.forEach(function (s) { var b = el('button'); b.type = 'button'; b.dataset.ficha = s; b.append(foto(por[s]), nome(por[s])); m.append(b); });
     // WikiAves addresses are the Portuguese name without accents, the same as our id
-    var pe = el('div', 'links'); [['WikiAves', 'https://www.wikiaves.com.br/wiki/' + a.id], ['eBird', 'https://ebird.org/species/' + a.eb]].forEach(function (s) {
-      var l = el('a', '', 'Ver fotos e sons no ' + s[0]); l.href = s[1]; l.target = '_blank'; l.rel = 'noopener'; pe.append(l);
+    var pe = el('div', 'links'); [['WikiAves', 'fotos e sons', 'https://www.wikiaves.com.br/wiki/' + a.id], ['eBird', 'mapa e registros', 'https://ebird.org/species/' + a.eb],
+     ['Wikipédia', 'artigo', a.wp && 'https://pt.wikipedia.org/wiki/' + encodeURIComponent(a.wp.replace(/ /g, '_'))], ['xeno-canto', 'cantos e chamados', a.xc && 'https://xeno-canto.org/species/' + a.xc]].forEach(function (s) {
+      if (!s[2]) return;
+      var l = el('a', '', s[0]); l.append(el('small', '', s[1])); l.href = s[2]; l.target = '_blank'; l.rel = 'noopener'; pe.append(l);
     });
     var img = foto(a, 'foto'); img.loading = 'eager';
     if (!a.va) d.append(x, img, h); else {
@@ -167,7 +171,7 @@
         l.append(i); fig.append(l); if (leg) fig.append(el('figcaption', '', leg)); fs.append(fig);
       }); d.append(el('h2', '', 'Fotos'), fs);
     }
-    d.append(pe, el('h2', '', 'Aves parecidas'), m);
+    d.append(el('h2', '', 'Para saber mais'), pe, el('h2', '', 'Aves parecidas'), m);
     if (!d.open) d.showModal(); d.scrollTop = 0;
   }
   // each bird has its own address (#bem-te-vi), so it can be shared and the Back button closes it
