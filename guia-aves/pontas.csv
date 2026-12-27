@@ -168,11 +168,11 @@ avoante,0.2 21.5; 99.3 86.7
 rolinha-roxa,0.2 24.4; 99.5 88.8
 rolinha-fogo-apagou,0.2 24.6; 99.0 88.8
 seriema,0.0 13.5; 17.4 13.5; 25.5 40.2; 99.5 72.8
-quero-quero,0.3 16.4; 99.2 65.5
-perdiz,0.3 14.0; 97.1 67.6
-codorna-amarela,0.0 11.4; 96.1 59.3
-inhambu-chororo,0.2 15.7; 99.0 59.0
-inhambu-chinta,0.2 15.0; 97.5 58.1
+quero-quero,0.3 16.4; 23.0 9.0; 32.0 32.0; 99.2 65.5
+perdiz,0.3 14.0; 29.0 9.0; 32.0 37.0; 97.1 67.6
+codorna-amarela,0.0 11.4; 25.0 9.0; 34.0 34.0; 96.1 59.3
+inhambu-chororo,0.2 15.7; 23.0 12.0; 31.0 31.0; 99.0 59.0
+inhambu-chinta,0.2 15.0; 22.0 10.0; 32.0 32.0; 97.5 58.1
 garca-moura,0.0 10.2; 44.2 7.6; 28.8 22.9; 44.2 40.2; 97.8 70.0
 garca-branca-grande,0.0 9.3; 47.8 6.4; 36.2 17.4; 52.9 32.1; 94.2 73.8
 garca-branca-pequena,0.0 13.6; 44.2 7.6; 37.3 23.8; 53.3 37.6; 94.8 70.0
@@ -190,24 +190,24 @@ tapicuru,1.2 27.9; 22.9 6.0; 22.9 27.9; 97.9 83.4
 carao,0.0 21.7; 37.4 6.0; 47.9 27.6; 95.1 75.5
 saracura-tres-potes,0.0 19.0; 85.0 50.5; 95.8 36.0
 saracura-do-mato,0.0 23.6; 85.2 37.2; 99.5 19.3
-saracura-sana,0.2 22.0; 99.5 58.0
-sana-carijo,0.0 17.2; 97.4 56.9
+saracura-sana,0.2 22.0; 29.0 9.0; 35.0 32.0; 99.5 58.0
+sana-carijo,0.0 17.2; 28.0 10.0; 35.0 30.0; 97.4 56.9
 galinha-d-agua,0.0 21.3; 82.6 47.5; 100.0 23.2
 frango-d-agua-azul,0.0 16.2; 82.2 45.0; 95.8 21.7
-jacana,0.0 16.2; 93.9 52.1
-pernilongo-de-costas-brancas,0.2 17.4; 99.5 48.1
-macarico-de-perna-amarela,0.2 18.9; 99.5 36.7
+jacana,0.0 16.2; 22.0 8.0; 30.0 28.0; 93.9 52.1
+pernilongo-de-costas-brancas,0.2 17.4; 30.0 8.0; 40.0 26.0; 99.5 48.1
+macarico-de-perna-amarela,0.2 18.9; 26.0 10.0; 33.0 24.0; 99.5 36.7
 trinta-reis-grande,0.2 19.2; 97.6 86.0
 trinta-reis-pequeno,0.2 28.1; 99.5 57.3
 martim-pescador-grande,0.2 32.2; 99.5 96.2
 martim-pescador-pequeno,0.2 21.7; 99.5 89.9
 anhuma,12.0 13.6; 33.8 8.1; 33.8 30.0; 96.5 83.1
-pato-de-crista,0.2 19.3; 99.0 74.0
-pato-do-mato,0.2 21.9; 98.3 76.6
-marreca-ananai,0.2 20.2; 99.5 51.6
+pato-de-crista,0.2 19.3; 22.0 8.0; 28.0 40.0; 99.0 74.0
+pato-do-mato,0.2 21.9; 21.0 11.0; 27.0 42.0; 98.3 76.6
+marreca-ananai,0.2 20.2; 27.0 11.0; 30.0 38.0; 99.5 51.6
 marreca-cabocla,0.0 13.6; 21.6 5.5; 24.9 30.0; 98.5 75.0
 irere,0.0 15.7; 23.7 6.4; 25.6 28.3; 99.2 76.7
 marreca-caucau,0.0 19.9; 77.1 46.1; 99.5 7.0
-mergulhao-pequeno,0.0 32.8; 97.4 73.9
+mergulhao-pequeno,0.0 32.8; 28.0 22.0; 29.0 60.0; 97.4 73.9
 bigua,0.0 9.8; 39.3 5.5; 32.3 28.3; 97.9 98.8
 biguatinga,0.0 2.8; 31.0 5.3; 38.1 15.7; 21.7 36.0; 97.4 94.9
